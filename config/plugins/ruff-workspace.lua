@@ -47,6 +47,7 @@ local function scan(client)
 end
 
 api.nvim_create_autocmd({ "LspAttach", "LspDetach" }, {
+  desc = "Manage Ruff workspace scans when the language server attaches or detaches",
   callback = function(event)
     local client = vim.lsp.get_client_by_id(event.data.client_id)
     if not client or client.name ~= "ruff" or client:supports_method("workspace/diagnostic") then return end
@@ -69,6 +70,7 @@ api.nvim_create_autocmd({ "LspAttach", "LspDetach" }, {
 })
 
 api.nvim_create_autocmd("BufWritePost", {
+  desc = "Refresh Ruff workspace lint results after saving",
   pattern = { "*.py", "*.pyi", "*.ipynb", "pyproject.toml", "*ruff.toml" },
   callback = function(event)
     for _, client in ipairs(vim.lsp.get_clients({ name = "ruff" })) do

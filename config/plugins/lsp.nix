@@ -272,12 +272,14 @@ in
       end
 
       vim.api.nvim_create_autocmd("LspAttach", {
+        desc = "Request initial LSP workspace diagnostics",
         callback = function(event)
           request_initial(vim.lsp.get_client_by_id(event.data.client_id))
         end,
       })
 
       vim.api.nvim_create_autocmd("BufWritePost", {
+        desc = "Refresh LSP workspace diagnostics after saving",
         callback = function(event)
           vim.schedule(function()
             for _, client in ipairs(vim.lsp.get_clients({ bufnr = event.buf, method = method })) do

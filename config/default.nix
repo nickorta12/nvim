@@ -212,6 +212,7 @@
     # }
     {
       event = [ "BufEnter" ];
+      desc = "Open help pages in a separate tab";
       pattern = "*.txt";
       callback = lib.nixvim.mkRaw ''
         function()
@@ -225,6 +226,7 @@
     {
       event = [ "FileType" ];
       pattern = "markdown";
+      desc = "Enable Markdown link navigation";
       callback = lib.nixvim.mkRaw ''
         function(event)
           vim.keymap.set("n", "gx", require("nickvim.open_url").open_under_cursor, {
@@ -236,6 +238,7 @@
     }
     {
       event = [ "WinEnter" ];
+      desc = "Enable link navigation in floating Markdown windows";
       pattern = "*";
       callback = lib.nixvim.mkRaw ''
         function(event)
