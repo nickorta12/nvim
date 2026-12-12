@@ -1,5 +1,27 @@
 local M = {}
 
+local severity_colors = {
+  ERROR = "DiagnosticError", WARN = "DiagnosticWarn",
+  INFO = "DiagnosticInfo", HINT = "DiagnosticHint",
+}
+
+local function format_row(line, index)
+  if line == "" then return {} end
+  local label, value = vim.trim(line):match("^(.-)  +(.+)$")
+  if index == 1 or (not label and line:sub(1, 1) ~= " ") then
+    return { { "  " .. line, "Title" } }
+  end
+  if not label then
+    return { { "  " .. line, line:match("^    ") and "Comment" or "Function" } }
+  end
+  local pad = math.max(2, 22 - vim.fn.strdisplaywidth(label))
+  local status = { Enabled = "DiagnosticOk", Available = "DiagnosticOk", Unavailable = "DiagnosticWarn", Disabled = "DiagnosticWarn" }
+  return {
+    { "    " .. label, severity_colors[label] or "Identifier" },
+    { string.rep(" ", pad) .. value, status[value] },
+  }
+end
+
 function M.lines(buf)
   local name = vim.api.nvim_buf_get_name(buf)
   local lines = { name ~= "" and vim.fn.fnamemodify(name, ":~:.") or "[No name]",
@@ -68,7 +90,11 @@ function M.lines(buf)
   elseif ft == "rust" then
     lines[#lines + 1] = "  Configured  Rustaceanvim tests and CodeLLDB"
   end
-  return lines
+  local rows = {}
+  for index, line in ipairs(lines) do
+    rows[index] = format_row(line, index)
+  end
+  return rows
 end
 
 return M

@@ -53,9 +53,35 @@ function M.buffer_keymaps()
   pick("Buffer shortcuts", sources().mappings(api.nvim_get_current_buf(), true))
 end
 
-local function sheet(title, lines, on_enter)
+local highlights = api.nvim_create_namespace("nickvim.discovery")
+
+local function sheet(title, rows, on_enter)
+  local lines = {}
+  for i, row in ipairs(rows) do
+    local parts = {}
+    for _, chunk in ipairs(row) do
+      parts[#parts + 1] = chunk[1]
+    end
+    lines[i] = table.concat(parts)
+  end
   return Snacks.win({
-    title = " " .. title .. " ", position = "float", width = 0.85, height = 0.8, text = lines,
+    title = " " .. title .. " ", title_pos = "center", border = "rounded",
+    position = "float", width = 0.85, height = 0.8, text = lines,
+    wo = { cursorline = true, wrap = true, linebreak = true, breakindent = true },
+    on_buf = function(view)
+      for i, row in ipairs(rows) do
+        local col = 0
+        for _, chunk in ipairs(row) do
+          local finish = col + #chunk[1]
+          if chunk[2] and finish > col then
+            api.nvim_buf_set_extmark(view.buf, highlights, i - 1, col, {
+              end_col = finish, hl_group = chunk[2],
+            })
+          end
+          col = finish
+        end
+      end
+    end,
     enter = true, bo = { modifiable = false, filetype = "nickvim-discovery" },
     keys = {
       q = "close", ["<Esc>"] = "close",
@@ -73,14 +99,21 @@ function M.cheatsheet()
     if a.category == b.category then return a.key < b.key end
     return a.category < b.category
   end)
-  local lines, actions = { "/ Search · Enter runs normal-mode shortcuts · q Close" }, {}
+  local lines, actions = { {
+    { "  /", "Special" }, { " Search    " }, { "Enter", "Special" },
+    { " Run normal-mode shortcut    " }, { "q", "Special" }, { " Close" },
+  } }, {}
   local category
   for _, item in ipairs(maps) do
     if category ~= item.category then
       category = item.category
-      vim.list_extend(lines, { "", category })
+      vim.list_extend(lines, { {}, { { "  " .. category, "Title" } } })
     end
-    lines[#lines + 1] = ("  [%s] %s  %s"):format(item.mode, item.key, item.name)
+    local pad = math.max(2, 16 - vim.fn.strdisplaywidth(item.key))
+    lines[#lines + 1] = {
+      { "  [" .. item.mode .. "]  ", "Comment" }, { item.key, "Special" },
+      { string.rep(" ", pad) .. item.name },
+    }
     actions[#lines] = item
   end
   sheet("Shortcut cheat sheet", lines, function(view)
@@ -107,7 +140,8 @@ function M.plugins()
   local names = vim.tbl_keys(packages)
   table.sort(names)
   sheet("Installed packages", vim.tbl_map(function(name)
-    return name .. "  [" .. packages[name] .. "]"
+    local kind = packages[name]
+    return { { "  " .. kind .. "  ", kind == "startup" and "Function" or "Type" }, { name } }
   end, names))
 end
 
