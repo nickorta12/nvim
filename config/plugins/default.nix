@@ -2,6 +2,7 @@
 {
   imports = [
     ./conform.nix
+    ./debug.nix
     ./git.nix
     ./lsp.nix
     ./minimal.nix
