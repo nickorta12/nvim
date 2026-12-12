@@ -133,8 +133,9 @@ in
           default_settings.rust-analyzer = {
             check = {
               command = "clippy";
+              workspace = true;
             };
-            checkOnSave = false;
+            checkOnSave = true;
             files.excludeDirs = [
               ".git"
               ".cargo"
