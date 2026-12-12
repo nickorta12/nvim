@@ -252,6 +252,36 @@ in
   };
   extraFiles."plugin/ruff-workspace.lua".source = ./ruff-workspace.lua;
   extraConfigLua = ''
+    vim.api.nvim_create_autocmd("LspAttach", {
+      desc = "Show ty code actions before Ruff fixes",
+      callback = function(event)
+        if vim.bo[event.buf].filetype ~= "python" then return end
+
+        local select = vim.ui.select
+        vim.ui.select = function(items, opts, on_choice)
+          if opts and opts.kind == "codeaction" then
+            local slots, ty, ruff = {}, {}, {}
+            for index, item in ipairs(items) do
+              local ctx = type(item) == "table" and item.ctx
+              local client = ctx and ctx.client_id and vim.lsp.get_client_by_id(ctx.client_id)
+              if client and (client.name == "ty" or client.name == "ruff") then
+                table.insert(slots, index)
+                table.insert(client.name == "ty" and ty or ruff, item)
+              end
+            end
+            -- Keep each server's order and leave other providers in their original slots.
+            if #ty > 0 and #ruff > 0 then
+              for i, item in ipairs(vim.list_extend(ty, ruff)) do
+                items[slots[i]] = item
+              end
+            end
+          end
+          return select(items, opts, on_choice)
+        end
+        return true
+      end,
+    })
+
     do
       local method = "workspace/diagnostic"
       local requested = setmetatable({}, { __mode = "k" })
