@@ -10,6 +10,7 @@ let
 in
 {
   plugins = {
+    glance.enable = true;
     lsp = {
       enable = true;
       servers = {
@@ -27,8 +28,29 @@ in
           settings.formatting.command = [ "nixfmt" ];
           onAttach.function = "client.server_capabilities.semanticTokensProvider = nil";
         };
+        pyrefly = {
+          enable = true;
+          package = pkgs.pyrefly;
+          extraOptions = {
+            on_init = lib.nixvim.mkRaw ''
+              function(client)
+                local caps = client.server_capabilities
+                client.server_capabilities = {
+                  textDocumentSync = caps.textDocumentSync,
+                  hoverProvider = caps.hoverProvider,
+                  positionEncoding = caps.positionEncoding,
+                }
+              end
+            '';
+            handlers = {
+              "textDocument/publishDiagnostics" = lib.nixvim.mkRaw "function() end";
+              "client/registerCapability" = lib.nixvim.mkRaw "function() return vim.NIL end";
+            };
+          };
+        };
         ty = {
           enable = true;
+          onAttach.function = "client.server_capabilities.hoverProvider = nil";
           package = pkgs.callPackage ./ty.nix { };
           settings.ty.diagnosticMode = "workspace";
         };
@@ -57,7 +79,10 @@ in
             strictNullChecks = true;
           };
         };
-        ruff.enable = true;
+        ruff = {
+          enable = true;
+          onAttach.function = "client.server_capabilities.hoverProvider = nil";
+        };
         jsonls = {
           enable = true;
           settings.json = {
@@ -96,7 +121,9 @@ in
           # LSP navigation
           (nlua "go" /* lua */ "Snacks.picker.lsp_type_definitions()" "Goto Type Definition")
           (nlua "gd" /* lua */ "Snacks.picker.lsp_definitions()" "Goto Definition")
-          (nlua "gD" /* lua */ "Snacks.picker.lsp_declarations()" "Goto Declaration")
+          (nlua "gD" /* lua */ "vim.cmd.Glance('definitions')" "Peek Definition")
+          (nlua "gO" /* lua */ "vim.cmd.Glance('type_definitions')" "Peek Type Definition")
+          (nlua "grd" /* lua */ "Snacks.picker.lsp_declarations()" "Goto Declaration")
           (nlua "grr" /* lua */ "Snacks.picker.lsp_references(${rightbar})" "Goto References")
           (nlua "gri" /* lua */ "Snacks.picker.lsp_implementations()" "Goto Implementation")
           (nlua "grt" /* lua */ "Snacks.picker.lsp_type_definitions()" "Goto Type Definition")
