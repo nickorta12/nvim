@@ -3,6 +3,7 @@
   imports = [
     ./conform.nix
     ./debug.nix
+    ./discovery.nix
     ./git.nix
     ./lsp.nix
     ./lazy.nix
