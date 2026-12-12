@@ -30,6 +30,7 @@ in
         ty = {
           enable = true;
           package = pkgs.callPackage ./ty.nix { };
+          settings.ty.diagnosticMode = "workspace";
         };
         ts_ls = {
           enable = true;
