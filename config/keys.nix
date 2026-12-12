@@ -21,6 +21,9 @@ let
 in
 {
   keymaps = [
+    (nmap "<leader>or" "<cmd>OverseerRun<cr>" "Run project task")
+    (nmap "<leader>ot" "<cmd>OverseerToggle<cr>" "Toggle task list")
+    (nmap "<leader>oa" "<cmd>OverseerTaskAction<cr>" "Task actions")
     # nvim-surround keymaps
     (imap "<C-g>z" "<Plug>(nvim-surround-insert)"
       "Add a surrounding pair around the cursor (insert mode)"
@@ -177,6 +180,18 @@ in
       enable = true;
       settings = {
         spec = [
+          {
+            __unkeyed-1 = "<leader>o";
+            group = "Tasks";
+          }
+          {
+            __unkeyed-1 = "<leader>T";
+            group = "Tests";
+          }
+          {
+            __unkeyed-1 = "<leader>d";
+            group = "Debug";
+          }
           {
             __unkeyed-1 = "<leader>b";
             group = "Buffers";

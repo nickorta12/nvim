@@ -24,6 +24,7 @@
 
   plugins = {
     # Reopens files at last edit position
+    overseer.enable = true;
     lastplace.enable = true;
     # Auto make pairs
     nvim-autopairs.enable = true;
