@@ -1,4 +1,4 @@
-{ keymap, ... }:
+{ keymap, lib, ... }:
 let
   inherit (keymap) nlua;
   discovery = action: "require('nickvim.discovery')." + action + "()";
@@ -18,6 +18,29 @@ in
     (nlua "<leader>hf" "vim.cmd.ConformInfo()" "Inspect formatters")
     (nlua "<leader>h?" "Snacks.picker.help()" "Search help pages")
   ];
+  plugins.snacks.settings.dashboard = {
+    enabled = true;
+    sections = [
+      {
+        text = "Nickvim";
+        padding = 1;
+      }
+      {
+        key = "?";
+        desc = "Search editor actions";
+        action = lib.nixvim.mkRaw "function() ${discovery "palette"} end";
+      }
+      {
+        section = "session";
+        padding = 1;
+      }
+      {
+        text = "Shortcuts to rediscover";
+        padding = 1;
+      }
+      (lib.nixvim.mkRaw "function() return require('nickvim.discovery').random_tips(5) end")
+    ];
+  };
   plugins.which-key.settings.spec = [
     {
       __unkeyed-1 = "<leader>h";
