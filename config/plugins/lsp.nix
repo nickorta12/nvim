@@ -27,9 +27,9 @@ in
           settings.formatting.command = [ "nixfmt" ];
           onAttach.function = "client.server_capabilities.semanticTokensProvider = nil";
         };
-        pyrefly = {
+        ty = {
           enable = true;
-          package = pkgs.callPackage ./pyrefly.nix { };
+          package = pkgs.callPackage ./ty.nix { };
         };
         ts_ls = {
           enable = true;

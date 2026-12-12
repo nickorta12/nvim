@@ -103,7 +103,7 @@
               };
           };
           default = self.packages.${system}.nvim;
-          pyrefly = pkgs.callPackage ./config/plugins/pyrefly.nix { };
+          ty = pkgs.callPackage ./config/plugins/ty.nix { };
         }
       );
       checks = forEachSupportedSystem (
