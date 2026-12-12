@@ -1,5 +1,5 @@
 build:
-    nom build .
+    rom build .
 
 update:
     nix flake update --accept-flake-config --commit-lock-file
