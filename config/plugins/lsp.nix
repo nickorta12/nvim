@@ -91,7 +91,6 @@ in
           (nlua "gS" /* lua */ "vim.lsp.buf.signature_help()" "Show signature help")
 
           # LSP navigation
-          (nlua "gi" /* lua */ "Snacks.picker.lsp_implementations()" "Goto Implementation")
           (nlua "go" /* lua */ "Snacks.picker.lsp_type_definitions()" "Goto Type Definition")
           (nlua "gd" /* lua */ "Snacks.picker.lsp_definitions()" "Goto Definition")
           (nlua "gD" /* lua */ "Snacks.picker.lsp_declarations()" "Goto Declaration")
@@ -107,7 +106,7 @@ in
           (nlua "<leader>ca" /* lua */ "vim.lsp.buf.code_action()" "Code action")
           (nlua "<leader>cr" /* lua */ "vim.lsp.buf.rename()" "Rename")
           (nlua "<leader>cs" /* lua */ "vim.lsp.buf.signature_help()" "Show signature help")
-          (nlua "<leader>co" /* lua */ "require('aerial').open()" "Open Aerial")
+          (nlua "<leader>co" /* lua */ "vim.cmd.AerialOpen()" "Open Aerial")
         ];
     };
 
@@ -171,10 +170,10 @@ in
     };
     fidget.enable = true;
 
-    luasnip.enable = true;
     blink-cmp = {
       enable = true;
       settings = {
+        snippets.preset = "default";
         cmdline = {
           keymap = {
             "<Tab>" = [
@@ -237,8 +236,8 @@ in
       enable = true;
       settings.on_attach = lib.nixvim.mkRaw ''
         function(bufnr)
-          vim.keymap.set("n", "{", "<cmd>AerialPrev<CR>", { buffer = bufnr, desc = "Previous symbol" })
-          vim.keymap.set("n", "}", "<cmd>AerialNext<CR>", { buffer = bufnr, desc = "Next symbol" })
+          vim.keymap.set("n", "[s", "<cmd>AerialPrev<CR>", { buffer = bufnr, desc = "Previous symbol" })
+          vim.keymap.set("n", "]s", "<cmd>AerialNext<CR>", { buffer = bufnr, desc = "Next symbol" })
         end
       '';
     };
