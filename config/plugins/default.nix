@@ -6,6 +6,7 @@
     ./git.nix
     ./lsp.nix
     ./minimal.nix
+    ./testing.nix
     ./treesitter.nix
   ];
 
