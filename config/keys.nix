@@ -95,6 +95,7 @@ in
 
     (nlua "<leader>F" /* lua */ "require('conform').format()" "Format buffer")
 
+    (nmap "<leader>um" "<cmd>RenderMarkdown toggle<cr>" "Toggle Markdown rendering")
     (nmap "<leader>rr" "<cmd>GrugFar<cr>" "Replace across project")
     (nmap "<leader>rw" "yiw:s/<c-r>\"/" "Replace word in line")
     (nmap "<leader>rW" "yiw:%s/<c-r>\"/" "Replace word in file")

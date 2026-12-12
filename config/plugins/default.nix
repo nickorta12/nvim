@@ -24,6 +24,9 @@
 
   plugins = {
     # Reopens files at last edit position
+    render-markdown = {
+      enable = true;
+    };
     grug-far.enable = true;
     overseer.enable = true;
     lastplace.enable = true;
