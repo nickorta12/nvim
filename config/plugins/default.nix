@@ -24,6 +24,7 @@
 
   plugins = {
     # Reopens files at last edit position
+    grug-far.enable = true;
     overseer.enable = true;
     lastplace.enable = true;
     # Auto make pairs
@@ -144,6 +145,7 @@
     };
   };
 
+  extraPackages = [ pkgs.ripgrep ];
   extraPlugins = [ pkgs.vimPlugins.nvim-window-picker ];
   extraConfigLua = ''
     require("window-picker").setup({
