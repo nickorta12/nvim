@@ -250,6 +250,7 @@ in
       enable = true;
     };
   };
+  extraFiles."plugin/ruff-workspace.lua".source = ./ruff-workspace.lua;
   extraConfigLua = ''
     do
       local method = "workspace/diagnostic"
