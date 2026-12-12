@@ -28,6 +28,10 @@
     # Reopens files at last edit position
     render-markdown = {
       enable = true;
+      settings = {
+        code.style = "normal";
+        sign.enabled = false;
+      };
     };
     grug-far.enable = true;
     overseer.enable = true;
