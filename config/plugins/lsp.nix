@@ -32,7 +32,7 @@ in
           package = pkgs.callPackage ./ty.nix { };
           settings.ty.diagnosticMode = "workspace";
         };
-        ts_ls = {
+        vtsls = {
           enable = true;
           rootMarkers = [
             "tsconfig.json"
@@ -41,15 +41,18 @@ in
             "metadata.json"
             ".git"
           ];
-          extraOptions.init_options = {
-            hostInfo = "neovim";
-            preferences = {
-              includeCompletionsForImportStatements = true;
-              includeCompletionsForModuleExports = true;
-              includeCompletionsWithSnippetText = true;
-            };
-          };
-          settings.implicitProjectConfiguration = {
+          settings.typescript.tsserver.experimental.enableProjectDiagnostics = true;
+          extraOptions.handlers."textDocument/publishDiagnostics" = lib.nixvim.mkRaw ''
+            function(err, result, ctx, config)
+              local client = vim.lsp.get_client_by_id(ctx.client_id)
+              if result and result.uri:match("^file:///nix/store/") and client
+                and not (client.root_dir or ""):match("^/nix/store/") then
+                return
+              end
+              return vim.lsp.handlers[ctx.method](err, result, ctx, config)
+            end
+          '';
+          settings."js/ts".implicitProjectConfig = {
             checkJs = true;
             strictNullChecks = true;
           };
