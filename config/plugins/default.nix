@@ -31,6 +31,17 @@
       settings = {
         code.style = "normal";
         sign.enabled = false;
+        ignore.__raw = ''
+          function(buf)
+            for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+              local source = vim.w[win]["textDocument/hover"]
+              if source and vim.bo[source].filetype == "python" then
+                return true
+              end
+            end
+            return false
+          end
+        '';
       };
     };
     grug-far.enable = true;

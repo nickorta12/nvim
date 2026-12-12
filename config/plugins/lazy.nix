@@ -30,13 +30,6 @@ in
       "DiffviewFocusFiles"
       "DiffviewRefresh"
     ];
-    render-markdown.lazyLoad = {
-      enable = true;
-      settings = {
-        ft = "markdown";
-        cmd = "RenderMarkdown";
-      };
-    };
     dap-ui.lazyLoad = {
       enable = true;
       settings.keys = [
