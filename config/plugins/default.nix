@@ -5,6 +5,7 @@
     ./debug.nix
     ./git.nix
     ./lsp.nix
+    ./lazy.nix
     ./minimal.nix
     ./testing.nix
     ./treesitter.nix

@@ -37,8 +37,6 @@ in
     (nlua "<leader>di" "require('dap').step_into()" "Step into")
     (nlua "<leader>do" "require('dap').step_over()" "Step over")
     (nlua "<leader>dO" "require('dap').step_out()" "Step out")
-    (nlua "<leader>du" "require('dapui').toggle()" "Toggle debug UI")
-    (nlua "<leader>de" "require('dapui').eval()" "Evaluate expression")
     (nlua "<leader>dq" "require('dap').terminate()" "Terminate debugging")
   ];
 }
