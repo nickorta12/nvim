@@ -249,6 +249,42 @@ in
   };
   extraConfigLua = ''
     do
+      local method = "workspace/diagnostic"
+      local requested = setmetatable({}, { __mode = "k" })
+
+      local function request_initial(client)
+        if client and not requested[client] and client:supports_method(method) then
+          requested[client] = true
+          vim.lsp.buf.workspace_diagnostics({ client_id = client.id })
+        end
+      end
+
+      -- Some servers register diagnostics after LspAttach.
+      local register = vim.lsp.handlers["client/registerCapability"]
+      vim.lsp.handlers["client/registerCapability"] = function(err, result, ctx, config)
+        local response = register(err, result, ctx, config)
+        request_initial(vim.lsp.get_client_by_id(ctx.client_id))
+        return response
+      end
+
+      vim.api.nvim_create_autocmd("LspAttach", {
+        callback = function(event)
+          request_initial(vim.lsp.get_client_by_id(event.data.client_id))
+        end,
+      })
+
+      vim.api.nvim_create_autocmd("BufWritePost", {
+        callback = function(event)
+          vim.schedule(function()
+            for _, client in ipairs(vim.lsp.get_clients({ bufnr = event.buf, method = method })) do
+              vim.lsp.buf.workspace_diagnostics({ client_id = client.id })
+            end
+          end)
+        end,
+      })
+    end
+
+    do
       local ok, lspconfig_util = pcall(require, "lspconfig.util")
       if ok and lspconfig_util.available_servers then
         local original_available_servers = lspconfig_util.available_servers
