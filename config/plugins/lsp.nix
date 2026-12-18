@@ -28,29 +28,8 @@ in
           settings.formatting.command = [ "nixfmt" ];
           onAttach.function = "client.server_capabilities.semanticTokensProvider = nil";
         };
-        pyrefly = {
-          enable = true;
-          package = pkgs.pyrefly;
-          extraOptions = {
-            on_init = lib.nixvim.mkRaw ''
-              function(client)
-                local caps = client.server_capabilities
-                client.server_capabilities = {
-                  textDocumentSync = caps.textDocumentSync,
-                  hoverProvider = caps.hoverProvider,
-                  positionEncoding = caps.positionEncoding,
-                }
-              end
-            '';
-            handlers = {
-              "textDocument/publishDiagnostics" = lib.nixvim.mkRaw "function() end";
-              "client/registerCapability" = lib.nixvim.mkRaw "function() return vim.NIL end";
-            };
-          };
-        };
         ty = {
           enable = true;
-          onAttach.function = "client.server_capabilities.hoverProvider = nil";
           package = pkgs.callPackage ./ty.nix { };
           settings.ty.diagnosticMode = "workspace";
         };
@@ -79,10 +58,7 @@ in
             strictNullChecks = true;
           };
         };
-        ruff = {
-          enable = true;
-          onAttach.function = "client.server_capabilities.hoverProvider = nil";
-        };
+        ruff.enable = true;
         jsonls = {
           enable = true;
           settings.json = {
