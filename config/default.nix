@@ -204,7 +204,24 @@
     return M
   '';
 
+  extraConfigLua = ''
+    vim.opt.formatoptions:remove("t")
+  '';
+
   autoCmd = [
+    {
+      event = [ "FileType" ];
+      desc = "Auto-wrap prose only in Markdown and plain text";
+      callback = lib.nixvim.mkRaw ''
+        function(event)
+          if event.match == "markdown" or event.match == "text" then
+            vim.opt_local.formatoptions:append("t")
+          else
+            vim.opt_local.formatoptions:remove("t")
+          end
+        end
+      '';
+    }
     # {
     #   event = [ "FileType" ];
     #   pattern = "TelescopePrompt";
