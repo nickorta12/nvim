@@ -59,23 +59,7 @@ in
           };
         };
         ruff.enable = true;
-        jsonls = {
-          enable = true;
-          settings.json = {
-            schemas = lib.nixvim.mkRaw ''
-              {
-                {
-                  fileMatch = {
-                    vim.fn.stdpath("config") .. "/neoconf.json",
-                    ".neoconf.json",
-                  },
-                  schema = require("neoconf.schema").get():get(),
-                },
-              }
-            '';
-            validate.enable = true;
-          };
-        };
+        jsonls.enable = true;
         lua_ls.enable = true;
       };
       keymaps.extra =
@@ -155,13 +139,9 @@ in
                 project_root,
                 { default_settings = default_settings }
               )
-              local project_settings = require("neoconf").get(
-                "lspconfig.rust_analyzer",
-                {},
-                { file = project_root }
-              )
-              project_settings = require("neoconf.settings").expand(project_settings)
-              return vim.tbl_deep_extend("force", settings, project_settings)
+              return require("codesettings").with_local_settings("rust-analyzer", {
+                settings = settings,
+              }, { root_dir = project_root }).settings
             end
           '';
         };
@@ -248,13 +228,24 @@ in
         end
       '';
     };
-
-    neoconf = {
-      enable = true;
-    };
   };
+  extraPlugins = [ pkgs.vimPlugins.codesettings-nvim ];
   extraFiles."plugin/ruff-workspace.lua".source = ./ruff-workspace.lua;
   extraConfigLua = ''
+    local codesettings = require("codesettings")
+    codesettings.setup({ live_reload = true })
+
+    -- Match settings files even when startup runs before a project buffer opens.
+    local schemas = require("codesettings.integrations.jsonls").get_json_schemas()
+    schemas[1].fileMatch = require("codesettings.config").config_file_paths
+    vim.lsp.config("jsonls", { settings = { json = { schemas = schemas } } })
+
+    vim.lsp.config("*", {
+      before_init = function(_, config)
+        codesettings.with_local_settings(config.name, config, { root_dir = config.root_dir })
+      end,
+    })
+
     vim.api.nvim_create_autocmd("LspAttach", {
       desc = "Show ty code actions before Ruff fixes",
       callback = function(event)
@@ -321,26 +312,6 @@ in
           end)
         end,
       })
-    end
-
-    do
-      local ok, lspconfig_util = pcall(require, "lspconfig.util")
-      if ok and lspconfig_util.available_servers then
-        local original_available_servers = lspconfig_util.available_servers
-        lspconfig_util.available_servers = function(...)
-          local servers = original_available_servers(...)
-          local seen = {}
-          for _, server in ipairs(servers) do
-            seen[server] = true
-          end
-          for _, server in ipairs({ "jsonls", "lua_ls" }) do
-            if not seen[server] then
-              table.insert(servers, server)
-            end
-          end
-          return servers
-        end
-      end
     end
   '';
   dependencies.rust-analyzer.enable = false;
