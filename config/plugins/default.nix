@@ -167,8 +167,16 @@
   };
 
   extraPackages = [ pkgs.ripgrep ];
-  extraPlugins = [ pkgs.vimPlugins.nvim-window-picker ];
+  extraPlugins = with pkgs.vimPlugins; [
+    nvim-window-picker
+    tiny-cmdline-nvim
+  ];
+  opts.cmdheight = 0;
   extraConfigLua = ''
+    require("vim._core.ui2").enable({})
+    local cmdline = require("tiny-cmdline")
+    cmdline.setup({ on_reposition = cmdline.adapters.blink })
+
     require("window-picker").setup({
       hint = "floating-big-letter"
     })
