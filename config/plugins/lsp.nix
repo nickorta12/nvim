@@ -240,7 +240,6 @@ in
 
     trouble.enable = true;
     tiny-inline-diagnostic.enable = true;
-    nvim-lightbulb.enable = true;
 
     aerial = {
       enable = true;

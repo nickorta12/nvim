@@ -4,9 +4,28 @@ let
     nmap
     xmap
     imap
+    tmap
     nlua
     mkKeyLua
     ;
+
+  diagnosticJump =
+    key: count: severity: desc:
+    nlua key ''
+      vim.diagnostic.jump({ count = ${count}, severity = vim.diagnostic.severity.${severity} })
+    '' desc;
+
+  textobject =
+    key: capture: desc:
+    mkKeyLua [ "o" "x" ] key
+      "require('nvim-treesitter-textobjects.select').select_textobject('@${capture}', 'textobjects')"
+      desc;
+
+  functionJump =
+    key: direction: desc:
+    nlua key
+      "require('nvim-treesitter-textobjects.move').goto_${direction}_start('@function.outer', 'textobjects')"
+      desc;
 
   # https://github.com/folke/snacks.nvim/issues/1628#issuecomment-2748889194
   # smartExplorer = /* lua */ ''
@@ -56,9 +75,9 @@ in
     (nmap "<leader>bp" ":bp<cr>" "Previous Buffer")
     (nmap "<A-,>" ":bn<cr>" "Next Buffer")
     (nmap "<A-.>" ":bp<cr>" "Previous Buffer")
-    (nmap "<leader>bd" ":Bdelete<cr>" "Close Buffer")
-    (nmap "<leader>bw" ":Bwipeout<cr>" "Wipeout Buffers")
-    (nmap "<leader>bD" ":%bd|e#<cr>" "Close all Other Buffers")
+    (nlua "<leader>bd" "Snacks.bufdelete()" "Close Buffer")
+    (nlua "<leader>bw" "Snacks.bufdelete({ wipe = true })" "Wipe Buffer")
+    (nlua "<leader>bD" "Snacks.bufdelete.other()" "Close Other Buffers")
     (nmap "<leader>bk" ":BufferLinePick<cr>" "Pick Buffer")
     (nmap "<leader>bK" ":BufferLinePickClose<cr>" "Pick Buffer Delete")
 
@@ -83,7 +102,40 @@ in
     (nmap "<c-j>" "<c-w>j" "Go to Lower Window")
     (nmap "<c-k>" "<c-w>k" "Go to Upper Window")
     (nmap "<c-l>" "<c-w>l" "Go to Right Window")
+    (nlua "<Esc>" /* lua */ ''
+      local ns = vim.api.nvim_create_namespace("nvim.multicursor")
+      vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+    '' "Clear multicursors")
 
+    # Mini.ai uses an and in for the next text object.
+    (mkKeyLua "x" "<leader>v" "vim.treesitter.select('parent', vim.v.count1)" "Expand syntax selection")
+    (mkKeyLua "x" "<leader>V" "vim.treesitter.select('child', vim.v.count1)" "Shrink syntax selection")
+
+    (textobject "af" "function.outer" "Around function")
+    (textobject "if" "function.inner" "Inside function")
+    (textobject "ac" "class.outer" "Around class")
+    (textobject "ic" "class.inner" "Inside class")
+    (textobject "aa" "parameter.outer" "Around argument")
+    (textobject "ia" "parameter.inner" "Inside argument")
+    (textobject "ai" "conditional.outer" "Around conditional")
+    (textobject "ii" "conditional.inner" "Inside conditional")
+    (functionJump "]f" "next" "Next function")
+    (functionJump "[f" "previous" "Previous function")
+
+    (diagnosticJump "]e" "vim.v.count1" "ERROR" "Next error")
+    (diagnosticJump "[e" "-vim.v.count1" "ERROR" "Previous error")
+    (diagnosticJump "]w" "vim.v.count1" "WARN" "Next warning")
+    (diagnosticJump "[w" "-vim.v.count1" "WARN" "Previous warning")
+    (nlua "]r" "Snacks.words.jump(vim.v.count1, true)" "Next highlighted reference")
+    (nlua "[r" "Snacks.words.jump(-vim.v.count1, true)" "Previous highlighted reference")
+    (nlua "<leader>cd" "vim.diagnostic.open_float({ scope = 'line' })" "Line diagnostics")
+    (nlua "<leader>cl" ''
+      local lens = vim.lsp.codelens
+      local filter = { bufnr = 0 }
+      lens.enable(not lens.is_enabled(filter), filter)
+    '' "Toggle buffer CodeLens")
+
+    (nmap "<leader>xt" "<cmd>TodoTrouble<cr>" "Project TODOs")
     (nmap "<leader>xx" ":Trouble diagnostics toggle<cr>" "Diagnostics")
     (nmap "<leader>xX" ":Trouble diagnostics toggle filter.buf=0<cr>" "Buffer Diagnostics")
     (nmap "<leader>xs" ":Trouble symbols toggle focus=false<cr>" "Symbols")
@@ -140,6 +192,11 @@ in
     (nlua "[h" /* lua */ "require('gitsigns').nav_hunk('prev')" "Previous Git Hunk")
     (nlua "<leader>ghs" /* lua */ "require('gitsigns').stage_hunk()" "Stage Git Hunk")
     (nlua "<leader>ghr" /* lua */ "require('gitsigns').reset_hunk()" "Reset Git Hunk")
+    (xmap "<leader>ghs" ":Gitsigns stage_hunk<cr>" "Stage selected lines")
+    (xmap "<leader>ghr" ":Gitsigns reset_hunk<cr>" "Reset selected lines")
+    (nlua "<leader>ghu" "require('gitsigns').undo_stage_hunk()" "Undo last hunk stage")
+    (nlua "<leader>ugb" "require('gitsigns').toggle_current_line_blame()" "Toggle inline Git blame")
+    (mkKeyLua [ "o" "x" ] "ih" "require('gitsigns').select_hunk()" "Git hunk")
     (nlua "<leader>ghp" /* lua */ "require('gitsigns').preview_hunk()" "Preview Git Hunk")
     (nlua "<leader>ghb" /* lua */ "require('gitsigns').blame_line({ full = true })" "Blame Git Line")
     (nlua "<leader>ghd" /* lua */ "require('gitsigns').diffthis()" "Diff Git File")
@@ -175,7 +232,7 @@ in
     (mkKeyLua [ "o" "x" ] "R" /* lua */ "require('flash').treesitter_search()" "Treesitter Search")
     (mkKeyLua [ "c" ] "<c-s>" /* lua */ "require('flash').toggle()" "Toggle Flash Search")
 
-    # (tmap "<esc><esc>" "<C-\\><C-n>" "Exit Terminal")
+    (tmap "<C-x>" "<C-\\><C-n>" "Leave terminal input mode")
   ];
   plugins = {
     which-key = {

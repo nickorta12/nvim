@@ -25,7 +25,6 @@
   # '';
 
   plugins = {
-    # Reopens files at last edit position
     render-markdown = {
       enable = true;
       settings = {
@@ -46,11 +45,11 @@
     };
     grug-far.enable = true;
     overseer.enable = true;
+    todo-comments.enable = true;
+    treesitter-textobjects.enable = true;
     lastplace.enable = true;
     # Auto make pairs
     nvim-autopairs.enable = true;
-    # Better buffer delete
-    vim-bbye.enable = true;
     # Nicer tab line
     bufferline = {
       enable = true;
@@ -143,6 +142,8 @@
     snacks = {
       enable = true;
       settings = {
+        bigfile.enabled = true;
+        words.enabled = true;
         input.enabled = true;
         lazygit.enabled = true;
         notifier.enabled = true;

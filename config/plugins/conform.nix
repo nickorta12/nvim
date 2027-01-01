@@ -6,14 +6,18 @@
     markdownlint-cli2
     prettierd
     shfmt
+    stylua
     xmlstarlet
     yamlfmt
   ];
+  files."ftplugin/bigfile.lua".extraConfigLua = "vim.b.disable_autoformat = true";
+
   plugins.conform-nvim = {
     enable = true;
     settings = {
       formatters_by_ft = {
         nix = [ "nixfmt" ];
+        lua = [ "stylua" ];
         python = [
           "ruff_fix"
           "ruff_organize_imports"

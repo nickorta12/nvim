@@ -14,7 +14,7 @@ in
     (nlua "<leader>ha" "Snacks.picker.autocmds()" "Search autocommands")
     (nlua "<leader>hp" (discovery "plugins") "Browse installed plugins")
     (nlua "<leader>hi" (discovery "inspect_buffer") "Inspect current buffer")
-    (nlua "<leader>hl" "vim.cmd.LspInfo()" "Inspect language servers")
+    (nlua "<leader>hl" "Snacks.picker.lsp_config()" "Inspect language servers")
     (nlua "<leader>hf" "vim.cmd.ConformInfo()" "Inspect formatters")
     (nlua "<leader>h?" "Snacks.picker.help()" "Search help pages")
   ];

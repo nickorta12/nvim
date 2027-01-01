@@ -20,6 +20,7 @@
         c
         cpp
         fish
+        html
         java
         javascript
         json
@@ -41,7 +42,6 @@
       ];
       settings = {
         highlight.enable = true;
-        incremental_selection.enable = true;
         indent.enable = true;
       };
     };
