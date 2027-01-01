@@ -25,6 +25,7 @@
         typescriptreact = [ "prettierd" ];
         just = [ "just" ];
         json = [ "jq" ];
+        jsonc = [ "prettierd" ];
         markdown = [ "markdownlint-cli2" ];
         rust = [ "rustfmt" ];
         sh = [ "shfmt" ];

@@ -7,6 +7,29 @@
 let
   inherit (keymap) nlua;
   inherit (lib.nixvim.lua) toLuaObject;
+  tyVscode = pkgs.fetchFromGitHub {
+    owner = "astral-sh";
+    repo = "ty-vscode";
+    rev = "756154cff39088633357551fab10e8c66172d088";
+    hash = "sha256-pwNdvkmSrFJJNfapURQs2DsvSWjHBk+j0VKmZJiOQU8=";
+  };
+  pyrefly = pkgs.fetchFromGitHub {
+    owner = "facebook";
+    repo = "pyrefly";
+    rev = "eab8ea13c6aeb524865404d2fb379d3a27e61c97";
+    hash = "sha256-PhCRKjPvDd2nwFUTeH4Pz4AmAh2W5XCbUPw7DouPYbs=";
+  };
+  # Codesettings discovers schemas in its own plugin directory.
+  codesettings = pkgs.vimPlugins.codesettings-nvim.overrideAttrs (old: {
+    postInstall = (old.postInstall or "") + ''
+      install_schema() {
+        ${lib.getExe pkgs.jq} -e '.contributes.configuration | select(.properties != null)' \
+          "$2/package.json" > "$out/after/codesettings-schemas/$1.json"
+      }
+      install_schema ty ${tyVscode}
+      install_schema pyrefly ${pyrefly}/lsp
+    '';
+  });
 in
 {
   plugins = {
@@ -229,7 +252,7 @@ in
       '';
     };
   };
-  extraPlugins = [ pkgs.vimPlugins.codesettings-nvim ];
+  extraPlugins = [ codesettings ];
   extraFiles."plugin/ruff-workspace.lua".source = ./ruff-workspace.lua;
   extraConfigLua = ''
     local codesettings = require("codesettings")
